@@ -126,7 +126,9 @@ fun CoffeModApp() {
     LaunchedEffect(checkRequest) {
         if (checkRequest == 0 && !autoUpdate) return@LaunchedEffect
         requestNotificationPermission(context)
-        val found = runCatching { UpdateChecker.check() }.getOrNull() ?: return@LaunchedEffect
+        val found = withContext(Dispatchers.IO) {
+            runCatching { UpdateChecker.check() }.getOrNull()
+        } ?: return@LaunchedEffect
         availableUpdate = found
         updateVisible = true
         UpdateNotify.show(context, found.version)
