@@ -1,9 +1,16 @@
 package com.coffemod
 
+import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,19 +30,27 @@ import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.QrCodeScanner
 import androidx.compose.material.icons.outlined.SyncAlt
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +61,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.coffemod.data.Repository
+import com.coffemod.data.UpdateChecker
+import com.coffemod.data.UpdatePrefs
 import com.coffemod.ui.account.AccountingScreen
 import com.coffemod.ui.groups.GroupsScreen
 import com.coffemod.ui.reports.ReportsScreen
@@ -53,6 +70,12 @@ import com.coffemod.ui.products.ProductEditScreen
 import com.coffemod.ui.products.ProductsScreen
 import com.coffemod.ui.scanner.ScannerScreen
 import com.coffemod.ui.theme.CoffeModTheme
+import com.coffemod.util.ApkInstall
+import com.coffemod.util.UpdateNotify
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -89,6 +112,25 @@ fun CoffeModApp() {
     var showGroups by remember { mutableStateOf(false) }
     var scannedCode by remember { mutableStateOf<String?>(null) }
     var scannerOpen by remember { mutableStateOf(false) }
+
+    val updatePrefs = remember { UpdatePrefs(context) }
+    var autoUpdate by remember { mutableStateOf(updatePrefs.autoCheck) }
+    val scope = rememberCoroutineScope()
+    var availableUpdate by remember { mutableStateOf<UpdateChecker.Update?>(null) }
+    var updateVisible by remember { mutableStateOf(false) }
+    var updateBusy by remember { mutableStateOf(false) }
+    var updateProgress by remember { mutableFloatStateOf(0f) }
+    var updateError by remember { mutableStateOf<String?>(null) }
+    var checkRequest by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(checkRequest) {
+        if (checkRequest == 0 && !autoUpdate) return@LaunchedEffect
+        requestNotificationPermission(context)
+        val found = runCatching { UpdateChecker.check() }.getOrNull() ?: return@LaunchedEffect
+        availableUpdate = found
+        updateVisible = true
+        UpdateNotify.show(context, found.version)
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -176,10 +218,143 @@ fun CoffeModApp() {
                         onChanged = { refreshKey++ },
                     )
                     3 -> ReportsScreen(repo = repo, refreshKey = refreshKey, onChanged = { refreshKey++ })
-                    else -> PlaceholderScreen(tabs[tab].title)
+                    else -> MoreScreen(
+                        autoUpdate = autoUpdate,
+                        onAutoUpdate = {
+                            autoUpdate = it
+                            updatePrefs.autoCheck = it
+                        },
+                        onCheck = { checkRequest++ },
+                    )
                 }
             }
         }
+    }
+
+    availableUpdate?.let { update ->
+        if (updateVisible) {
+            AlertDialog(
+                onDismissRequest = { if (!updateBusy) updateVisible = false },
+                title = { Text("Доступен CoffeMod ${update.version}") },
+                text = {
+                    Column {
+                        Text("Установлена ${BuildConfig.VERSION_NAME}. Скачать обновление?")
+                        if (updateBusy) {
+                            Spacer(Modifier.height(12.dp))
+                            LinearProgressIndicator(
+                                progress = { updateProgress },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            Spacer(Modifier.height(6.dp))
+                            Text("${(updateProgress * 100).toInt()}%", fontSize = 12.sp)
+                        }
+                        updateError?.let {
+                            Spacer(Modifier.height(8.dp))
+                            Text(it, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(
+                        enabled = !updateBusy,
+                        onClick = {
+                            updateError = null
+                            updateBusy = true
+                            updateProgress = 0f
+                            scope.launch {
+                                val file = File(context.cacheDir, "updates/CoffeMod-${update.version}.apk")
+                                val result = runCatching {
+                                    withContext(Dispatchers.IO) {
+                                        UpdateChecker.download(update.url, file) { value ->
+                                            updateProgress = value
+                                        }
+                                    }
+                                    file
+                                }
+                                updateBusy = false
+                                result.onSuccess { apk ->
+                                    if (!ApkInstall.install(context, apk)) {
+                                        updateError = "Разрешите установку из неизвестных источников и нажмите «Обновить» ещё раз"
+                                    }
+                                }.onFailure {
+                                    updateError = it.message ?: "Не удалось скачать обновление"
+                                }
+                            }
+                        },
+                    ) { Text(if (updateBusy) "Скачивание…" else "Обновить") }
+                },
+                dismissButton = {
+                    TextButton(enabled = !updateBusy, onClick = { updateVisible = false }) {
+                        Text("Позже")
+                    }
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun MoreScreen(
+    autoUpdate: Boolean,
+    onAutoUpdate: (Boolean) -> Unit,
+    onCheck: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Spacer(Modifier.height(24.dp))
+        Text("Ещё", fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
+
+        Surface(
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Row(
+                modifier = Modifier.padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Автообновление", fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        "Проверять новую версию на Яндекс.Диске при запуске",
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(checked = autoUpdate, onCheckedChange = onAutoUpdate)
+            }
+        }
+
+        OutlinedButton(onClick = onCheck, modifier = Modifier.fillMaxWidth()) {
+            Text("Проверить обновление")
+        }
+
+        Text(
+            "CoffeMod ${BuildConfig.VERSION_NAME}",
+            fontSize = 13.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+private fun requestNotificationPermission(context: Context) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+    val activity = context as? Activity ?: return
+    val granted = ContextCompat.checkSelfPermission(
+        context,
+        Manifest.permission.POST_NOTIFICATIONS,
+    ) == PackageManager.PERMISSION_GRANTED
+    if (!granted) {
+        ActivityCompat.requestPermissions(
+            activity,
+            arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+            101,
+        )
     }
 }
 
