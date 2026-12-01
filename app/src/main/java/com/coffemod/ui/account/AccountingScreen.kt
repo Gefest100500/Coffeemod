@@ -1,5 +1,8 @@
 package com.coffemod.ui.account
 
+import com.coffemod.ui.theme.GlassCard
+import com.coffemod.ui.theme.GlassRow
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -127,7 +130,7 @@ fun AccountingScreen(
 
 @Composable
 private fun MovementRowView(name: String, kind: String, qty: Double, unit: String, date: String) {
-    Surface(color = MaterialTheme.colorScheme.surface, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
+    GlassRow {
         Row(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(name, fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface)

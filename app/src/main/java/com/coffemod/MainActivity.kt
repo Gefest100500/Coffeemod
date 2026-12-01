@@ -70,6 +70,8 @@ import com.coffemod.ui.products.ProductEditScreen
 import com.coffemod.ui.products.ProductsScreen
 import com.coffemod.ui.scanner.ScannerScreen
 import com.coffemod.ui.theme.CoffeModTheme
+import com.coffemod.ui.theme.GlassBackground
+import com.coffemod.ui.theme.GlassCard
 import com.coffemod.util.ApkInstall
 import com.coffemod.util.UpdateNotify
 import java.io.File
@@ -310,11 +312,7 @@ private fun MoreScreen(
         Spacer(Modifier.height(24.dp))
         Text("Ещё", fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
 
-        Surface(
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-            shape = RoundedCornerShape(16.dp),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
+        GlassCard(modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier.padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,

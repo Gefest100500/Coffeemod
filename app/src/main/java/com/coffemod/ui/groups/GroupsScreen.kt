@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.coffemod.data.Group
+import com.coffemod.ui.theme.GlassRow
 import com.coffemod.data.Repository
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -87,7 +88,7 @@ fun GroupsScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             items(groups, key = { it.id }) { group ->
-                Surface(color = MaterialTheme.colorScheme.surface, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
+                GlassRow {
                     Row(
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,

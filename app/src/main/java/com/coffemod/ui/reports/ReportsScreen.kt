@@ -1,5 +1,8 @@
 package com.coffemod.ui.reports
 
+import com.coffemod.ui.theme.GlassCard
+import com.coffemod.ui.theme.GlassRow
+
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -107,7 +110,7 @@ fun ReportsScreen(repo: Repository, refreshKey: Int, onChanged: () -> Unit = {})
                 }
                 items(items, key = { it.productId }) { item ->
                     val diff = item.actual - item.expected
-                    Surface(color = MaterialTheme.colorScheme.surface, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
+                    GlassRow {
                         Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(item.name, color = MaterialTheme.colorScheme.onSurface)

@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.coffemod.data.Group
 import com.coffemod.data.Product
+import com.coffemod.ui.theme.GlassRow
 import com.coffemod.data.Repository
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -151,11 +152,12 @@ fun ProductsScreen(
 
 @Composable
 private fun ProductRow(product: Product, groupName: String?, onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        color = MaterialTheme.colorScheme.surface,
-        shape = MaterialTheme.shapes.large,
-        modifier = Modifier.fillMaxWidth(),
+    val haptic = com.coffemod.util.rememberHapticTap()
+    GlassRow(
+        onClick = {
+            haptic()
+            onClick()
+        },
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),

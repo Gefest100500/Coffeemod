@@ -1,0 +1,109 @@
+package com.coffemod.ui.theme
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.dp
+
+/** Фон приложения: тёплый шоколадный градиент без засветов. */
+@Composable
+fun GlassBackground(content: @Composable () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    listOf(Color(0xFF221710), Color(0xFF1A120C), Color(0xFF140E09)),
+                ),
+            ),
+    ) {
+        content()
+    }
+}
+
+/**
+ * «Стеклянная» карточка в тёплой палитре: полупрозрачная заливка и
+ * светлая грань по краю, без тени и ripple.
+ */
+@Composable
+fun GlassCard(
+    modifier: Modifier = Modifier,
+    shape: Shape = RoundedCornerShape(22.dp),
+    tint: Color? = null,
+    onClick: (() -> Unit)? = null,
+    content: @Composable () -> Unit,
+) {
+    val interaction = remember { MutableInteractionSource() }
+
+    var base = modifier
+        .clip(shape)
+        .background(
+            Brush.verticalGradient(
+                listOf(
+                    Color.White.copy(alpha = 0.08f),
+                    Color.White.copy(alpha = 0.03f),
+                ),
+            ),
+        )
+        .border(
+            BorderStroke(
+                1.dp,
+                Brush.linearGradient(
+                    listOf(
+                        Color.White.copy(alpha = 0.22f),
+                        Color.White.copy(alpha = 0.06f),
+                    ),
+                ),
+            ),
+            shape,
+        )
+
+    if (onClick != null) {
+        base = base.clickable(
+            interactionSource = interaction,
+            indication = null,
+            onClick = onClick,
+        )
+    }
+
+    Box(modifier = base) {
+        if (tint != null) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(tint.copy(alpha = 0.14f)),
+            )
+        }
+        content()
+    }
+}
+
+/** Стеклянная строка списка — чуть плотнее карточек. */
+@Composable
+fun GlassRow(
+    modifier: Modifier = Modifier,
+    tint: Color? = null,
+    onClick: (() -> Unit)? = null,
+    content: @Composable () -> Unit,
+) {
+    GlassCard(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        tint = tint,
+        onClick = onClick,
+        content = content,
+    )
+}

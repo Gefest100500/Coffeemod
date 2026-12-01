@@ -37,6 +37,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.coffemod.data.Product
+import com.coffemod.ui.theme.GlassRow
 import com.coffemod.data.Repository
 import com.coffemod.ui.products.formatQty
 
@@ -85,11 +86,12 @@ fun MovementScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(products, key = { it.id }) { product ->
-                    Surface(
-                        onClick = { target = product },
-                        color = MaterialTheme.colorScheme.surface,
-                        shape = MaterialTheme.shapes.large,
-                        modifier = Modifier.fillMaxWidth(),
+                    val haptic = com.coffemod.util.rememberHapticTap()
+                    GlassRow(
+                        onClick = {
+                            haptic()
+                            target = product
+                        },
                     ) {
                         Row(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(modifier = Modifier.weight(1f)) {

@@ -7,54 +7,68 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-// Палитра: эспрессо-графит + синий акцент + кремовый текст.
-private val Blue = Color(0xFF4C8DFF)
-private val BlueDark = Color(0xFF2F6BE0)
-private val BlueLight = Color(0xFF8FB8FF)
-
-private val Cream = Color(0xFFF3EDE3)
-private val Sand = Color(0xFFB8AFA2)
-
-private val Espresso = Color(0xFF12100E)
-private val EspressoSoft = Color(0xFF1C1917)
-private val EspressoCard = Color(0xFF26221E)
+/** Палитра CoffeMod: тёмный шоколад, оранжевый акцент, кремовый текст. */
+object CoffeeColors {
+    val Bg = Color(0xFF1A120C)
+    val Card = Color(0xFF241A12)
+    val Panel = Color(0xFF2E2318)
+    val Text = Color(0xFFF3EDE3)
+    val TextDim = Color(0xFFB9A995)
+    val Accent = Color(0xFFF28C28)
+    val AccentDark = Color(0xFFC96A12)
+    val Border = Color(0xFF3B2C1F)
+    val Success = Color(0xFF7BC96F)
+    val Error = Color(0xFFFF6B6B)
+}
 
 private val DarkColors = darkColorScheme(
-    primary = Blue,
-    onPrimary = Color(0xFF0B1020),
-    primaryContainer = BlueDark,
+    primary = CoffeeColors.Accent,
+    onPrimary = Color(0xFF231405),
+    primaryContainer = CoffeeColors.AccentDark,
     onPrimaryContainer = Color.White,
-    secondary = BlueLight,
-    onSecondary = Color(0xFF0B1020),
-    secondaryContainer = Color(0xFF23324D),
-    onSecondaryContainer = BlueLight,
-    background = Espresso,
-    onBackground = Cream,
-    surface = EspressoSoft,
-    onSurface = Cream,
-    surfaceVariant = EspressoCard,
-    onSurfaceVariant = Sand,
-    outline = Color(0xFF4A433C),
-    error = Color(0xFFFF6B6B),
+    secondary = Color(0xFFFFB067),
+    onSecondary = Color(0xFF2A1706),
+    secondaryContainer = Color(0xFF3A2A16),
+    onSecondaryContainer = Color(0xFFFFD9B0),
+    tertiary = CoffeeColors.Success,
+    onTertiary = Color(0xFF0B2313),
+    tertiaryContainer = Color(0xFF1F3A1C),
+    onTertiaryContainer = Color(0xFFB7EFAE),
+    background = CoffeeColors.Bg,
+    onBackground = CoffeeColors.Text,
+    surface = CoffeeColors.Card,
+    onSurface = CoffeeColors.Text,
+    surfaceVariant = CoffeeColors.Panel,
+    onSurfaceVariant = CoffeeColors.TextDim,
+    outline = CoffeeColors.Border,
+    error = CoffeeColors.Error,
+    errorContainer = Color(0xFF3A1612),
+    onErrorContainer = Color(0xFFFFC9C0),
 )
 
 private val LightColors = lightColorScheme(
-    primary = BlueDark,
+    primary = CoffeeColors.AccentDark,
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFD7E3FF),
-    onPrimaryContainer = Color(0xFF0B1B3A),
-    secondary = Color(0xFF3D5A80),
+    primaryContainer = Color(0xFFFFE0C2),
+    onPrimaryContainer = Color(0xFF3A1F05),
+    secondary = Color(0xFF8A5A12),
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFD9E4F5),
-    onSecondaryContainer = Color(0xFF132238),
-    background = Color(0xFFF7F3EC),
-    onBackground = Color(0xFF1E1A16),
-    surface = Color(0xFFFFFBF5),
-    onSurface = Color(0xFF1E1A16),
-    surfaceVariant = Color(0xFFEDE6DA),
-    onSurfaceVariant = Color(0xFF4C463F),
-    outline = Color(0xFFBFB5A7),
+    secondaryContainer = Color(0xFFFBE6C6),
+    onSecondaryContainer = Color(0xFF2B1B03),
+    tertiary = Color(0xFF15803D),
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFC6EFCE),
+    onTertiaryContainer = Color(0xFF052E16),
+    background = Color(0xFFFBF5EC),
+    onBackground = Color(0xFF1E1710),
+    surface = Color(0xFFFFFCF7),
+    onSurface = Color(0xFF1E1710),
+    surfaceVariant = Color(0xFFF0E6D8),
+    onSurfaceVariant = Color(0xFF5A4A3A),
+    outline = Color(0xFFC9B8A3),
     error = Color(0xFFB3261E),
+    errorContainer = Color(0xFFFADAD7),
+    onErrorContainer = Color(0xFF410E0B),
 )
 
 @Composable

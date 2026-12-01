@@ -38,6 +38,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.coffemod.data.Product
+import com.coffemod.ui.theme.GlassRow
 import com.coffemod.data.Repository
 import com.coffemod.data.SessionItemRow
 import com.coffemod.ui.products.formatQty
