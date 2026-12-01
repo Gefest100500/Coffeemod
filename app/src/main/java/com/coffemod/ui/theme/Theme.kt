@@ -1,39 +1,37 @@
 package com.coffemod.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-/** Палитра CoffeMod: тёмный шоколад, оранжевый акцент, кремовый текст. */
+/** Палитра CoffeMod: персиково-бежевый фон, медь и пудра. */
 object CoffeeColors {
-    val Bg = Color(0xFF1F130D)
-    val Card = Color(0xFF2A1A11)
-    val Panel = Color(0xFF3A2618)
-    val Text = Color(0xFFF7EFE4)
-    val TextDim = Color(0xFFC7B29B)
-    val Accent = Color(0xFFF28C28)
-    val AccentDark = Color(0xFFC96A12)
-    val Border = Color(0xFF7A4A22)
-    val Success = Color(0xFF7BC96F)
-    val Error = Color(0xFFFF6B6B)
+    val Bg = Color(0xFFF7E9DA)
+    val Card = Color(0xFFFFF8F0)
+    val Panel = Color(0xFFF1DECB)
+    val Text = Color(0xFF3B2A1E)
+    val TextDim = Color(0xFF8A6F5C)
+    val Accent = Color(0xFFB87333)
+    val AccentDark = Color(0xFF8C5522)
+    val Border = Color(0xFFE8CDB5)
+    val Success = Color(0xFF6E8B3D)
+    val Error = Color(0xFFC0392B)
 }
 
-private val DarkColors = darkColorScheme(
+private val WarmColors = lightColorScheme(
     primary = CoffeeColors.Accent,
-    onPrimary = Color(0xFF231405),
-    primaryContainer = CoffeeColors.AccentDark,
-    onPrimaryContainer = Color.White,
-    secondary = Color(0xFFFFB067),
-    onSecondary = Color(0xFF2A1706),
-    secondaryContainer = Color(0xFF3A2A16),
-    onSecondaryContainer = Color(0xFFFFD9B0),
+    onPrimary = Color.White,
+    primaryContainer = CoffeeColors.Border,
+    onPrimaryContainer = Color(0xFF4A2E17),
+    secondary = CoffeeColors.AccentDark,
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFF3E0CC),
+    onSecondaryContainer = Color(0xFF3B2A1E),
     tertiary = CoffeeColors.Success,
-    onTertiary = Color(0xFF0B2313),
-    tertiaryContainer = Color(0xFF1F3A1C),
-    onTertiaryContainer = Color(0xFFB7EFAE),
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFE4EBD3),
+    onTertiaryContainer = Color(0xFF2A3517),
     background = CoffeeColors.Bg,
     onBackground = CoffeeColors.Text,
     surface = CoffeeColors.Card,
@@ -42,42 +40,17 @@ private val DarkColors = darkColorScheme(
     onSurfaceVariant = CoffeeColors.TextDim,
     outline = CoffeeColors.Border,
     error = CoffeeColors.Error,
-    errorContainer = Color(0xFF3A1612),
-    onErrorContainer = Color(0xFFFFC9C0),
-)
-
-private val LightColors = lightColorScheme(
-    primary = CoffeeColors.AccentDark,
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFFFE0C2),
-    onPrimaryContainer = Color(0xFF3A1F05),
-    secondary = Color(0xFF8A5A12),
-    onSecondary = Color.White,
-    secondaryContainer = Color(0xFFFBE6C6),
-    onSecondaryContainer = Color(0xFF2B1B03),
-    tertiary = Color(0xFF15803D),
-    onTertiary = Color.White,
-    tertiaryContainer = Color(0xFFC6EFCE),
-    onTertiaryContainer = Color(0xFF052E16),
-    background = Color(0xFFFBF5EC),
-    onBackground = Color(0xFF1E1710),
-    surface = Color(0xFFFFFCF7),
-    onSurface = Color(0xFF1E1710),
-    surfaceVariant = Color(0xFFF0E6D8),
-    onSurfaceVariant = Color(0xFF5A4A3A),
-    outline = Color(0xFFC9B8A3),
-    error = Color(0xFFB3261E),
-    errorContainer = Color(0xFFFADAD7),
-    onErrorContainer = Color(0xFF410E0B),
+    errorContainer = Color(0xFFF7DAD6),
+    onErrorContainer = Color(0xFF4A120C),
 )
 
 @Composable
 fun CoffeModTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
+        colorScheme = WarmColors,
         typography = MaterialTheme.typography,
         content = content,
     )

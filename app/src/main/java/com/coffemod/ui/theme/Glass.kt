@@ -19,10 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 
-/** Пудровый оттенок для внутренней окантовки стекла. */
-private val Powder = Color(0xFFEAD7C4)
-
-/** Фон приложения: глубокий шоколад без оранжевого оттенка. */
+/** Фон: тёплый персиково-бежевый градиент. */
 @Composable
 fun GlassBackground(content: @Composable () -> Unit) {
     Box(
@@ -30,7 +27,7 @@ fun GlassBackground(content: @Composable () -> Unit) {
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    listOf(Color(0xFF2A1A12), Color(0xFF1F130D), Color(0xFF170D08)),
+                    listOf(Color(0xFFFDF3E8), Color(0xFFF6E5D3), Color(0xFFEFDCC7)),
                 ),
             ),
     ) {
@@ -39,9 +36,8 @@ fun GlassBackground(content: @Composable () -> Unit) {
 }
 
 /**
- * «Стеклянная» карточка в кофейной палитре:
- * полупрозрачная заливка, оранжевая грань и пудровая внутренняя окантовка.
- * Без тени и ripple — они давали видимый прямоугольник.
+ * «Стеклянная» карточка на светлом фоне: плотное тёплое стекло,
+ * медная грань и тонкая пудровая окантовка.
  */
 @Composable
 fun GlassCard(
@@ -58,18 +54,18 @@ fun GlassCard(
         .background(
             Brush.verticalGradient(
                 listOf(
-                    Color.White.copy(alpha = 0.11f),
-                    Color.White.copy(alpha = 0.04f),
+                    Color.White.copy(alpha = 0.75f),
+                    Color.White.copy(alpha = 0.42f),
                 ),
             ),
         )
         .border(
             BorderStroke(
-                1.6.dp,
+                1.4.dp,
                 Brush.linearGradient(
                     listOf(
-                        CoffeeColors.Accent.copy(alpha = 0.90f),
-                        CoffeeColors.Accent.copy(alpha = 0.50f),
+                        CoffeeColors.Accent.copy(alpha = 0.60f),
+                        CoffeeColors.Accent.copy(alpha = 0.35f),
                     ),
                 ),
             ),
@@ -85,13 +81,13 @@ fun GlassCard(
     }
 
     Box(modifier = base) {
-        // Пудровая внутренняя окантовка.
+        // Пудровая внутренняя окантовка — тонкая, сразу за медной.
         Box(
             modifier = Modifier
                 .matchParentSize()
                 .padding(1.dp)
                 .border(
-                    BorderStroke(0.5.dp, Powder.copy(alpha = 0.40f)),
+                    BorderStroke(0.5.dp, CoffeeColors.Border.copy(alpha = 0.80f)),
                     shape,
                 ),
         )
