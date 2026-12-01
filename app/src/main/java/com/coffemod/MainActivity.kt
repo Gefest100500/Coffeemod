@@ -441,10 +441,12 @@ private fun SmallActionCard(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {},
 ) {
-    Surface(
-        onClick = onClick,
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        shape = RoundedCornerShape(20.dp),
+    val haptic = com.coffemod.util.rememberHapticTap()
+    GlassCard(
+        onClick = {
+            haptic()
+            onClick()
+        },
         modifier = modifier,
     ) {
         Column(modifier = Modifier.padding(16.dp)) {

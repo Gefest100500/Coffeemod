@@ -18,7 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 
-/** Фон приложения: тёплый шоколадный градиент без засветов. */
+/** Фон приложения: насыщенный шоколад с тёплым свечением сверху. */
 @Composable
 fun GlassBackground(content: @Composable () -> Unit) {
     Box(
@@ -26,7 +26,7 @@ fun GlassBackground(content: @Composable () -> Unit) {
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    listOf(Color(0xFF221710), Color(0xFF1A120C), Color(0xFF140E09)),
+                    listOf(Color(0xFF3B2416), Color(0xFF2A170D), Color(0xFF1F110A)),
                 ),
             ),
     ) {
@@ -35,8 +35,8 @@ fun GlassBackground(content: @Composable () -> Unit) {
 }
 
 /**
- * «Стеклянная» карточка в тёплой палитре: полупрозрачная заливка и
- * светлая грань по краю, без тени и ripple.
+ * «Стеклянная» карточка: заметная полупрозрачная заливка, светлая грань
+ * и блик сверху. Без тени и ripple — они давали видимый прямоугольник.
  */
 @Composable
 fun GlassCard(
@@ -53,18 +53,18 @@ fun GlassCard(
         .background(
             Brush.verticalGradient(
                 listOf(
-                    Color.White.copy(alpha = 0.08f),
-                    Color.White.copy(alpha = 0.03f),
+                    Color.White.copy(alpha = 0.16f),
+                    Color.White.copy(alpha = 0.06f),
                 ),
             ),
         )
         .border(
             BorderStroke(
-                1.dp,
+                1.2.dp,
                 Brush.linearGradient(
                     listOf(
-                        Color.White.copy(alpha = 0.22f),
-                        Color.White.copy(alpha = 0.06f),
+                        Color.White.copy(alpha = 0.42f),
+                        Color.White.copy(alpha = 0.12f),
                     ),
                 ),
             ),
@@ -80,11 +80,23 @@ fun GlassCard(
     }
 
     Box(modifier = base) {
+        // Тёплый блик сверху — «стекло» читается на шоколадном фоне.
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .background(
+                    Brush.verticalGradient(
+                        0f to Color.White.copy(alpha = 0.10f),
+                        0.35f to Color.Transparent,
+                        1f to CoffeeColors.Accent.copy(alpha = 0.05f),
+                    ),
+                ),
+        )
         if (tint != null) {
             Box(
                 modifier = Modifier
                     .matchParentSize()
-                    .background(tint.copy(alpha = 0.14f)),
+                    .background(tint.copy(alpha = 0.18f)),
             )
         }
         content()
