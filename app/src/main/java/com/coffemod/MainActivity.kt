@@ -1,5 +1,7 @@
 package com.coffemod
 
+import androidx.compose.ui.graphics.Color
+
 import android.Manifest
 import android.app.Activity
 import android.content.Context
@@ -7,12 +9,14 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,10 +29,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AddCircleOutline
 import androidx.compose.material.icons.outlined.Assessment
+import androidx.compose.material.icons.outlined.FactCheck
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.QrCodeScanner
+import androidx.compose.material.icons.outlined.RemoveCircleOutline
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SyncAlt
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -94,7 +102,7 @@ class MainActivity : ComponentActivity() {
         )
         setContent {
             CoffeModTheme {
-                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                GlassBackground {
                     CoffeModApp()
                 }
             }
@@ -123,6 +131,7 @@ fun CoffeModApp() {
     var showGroups by remember { mutableStateOf(false) }
     var scannedCode by remember { mutableStateOf<String?>(null) }
     var scannerOpen by remember { mutableStateOf(false) }
+    var accountingStart by remember { mutableStateOf<String?>(null) }
 
     val updatePrefs = remember { UpdatePrefs(context) }
     var autoUpdate by remember { mutableStateOf(updatePrefs.autoCheck) }
@@ -145,33 +154,16 @@ fun CoffeModApp() {
         UpdateNotify.show(context, found.version)
     }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                tabs.forEachIndexed { index, tabItem ->
-                    NavigationBarItem(
-                        selected = tab == index,
-                        onClick = {
-                            tab = index
-                            scannerOpen = index == 0
-                            if (index != 1) {
-                                editProductId = null
-                                showGroups = false
-                            }
-                        },
-                        icon = { Icon(tabItem.icon, contentDescription = tabItem.title) },
-                        label = { Text(tabItem.title, fontSize = 11.sp) },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = MaterialTheme.colorScheme.primary,
-                            selectedTextColor = MaterialTheme.colorScheme.primary,
-                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                        ),
-                    )
-                }
-            }
-        },
-    ) { padding ->
+    BackHandler(enabled = tab != 0 || scannerOpen) {
+        if (scannerOpen) {
+            scannerOpen = false
+        } else {
+            tab = 0
+            accountingStart = null
+        }
+    }
+
+    Scaffold(containerColor = Color.Transparent) { padding ->
         Box(modifier = Modifier.padding(padding)) {
             when (tab) {
                 0 -> if (scannerOpen) {
@@ -190,10 +182,27 @@ fun CoffeModApp() {
                         onBack = { scannerOpen = false },
                     )
                 } else {
-                    StartScreen(
+                    HomeHub(
                         productCount = remember(refreshKey) { repo.products().size },
-                        onScan = { scannerOpen = true },
-                        onProducts = { tab = 1 },
+                        onOpen = { action ->
+                            when (action) {
+                                "scan" -> scannerOpen = true
+                                "products" -> tab = 1
+                                "inventory" -> {
+                                    accountingStart = "inventory"
+                                    tab = 2
+                                }
+                                "in" -> {
+                                    accountingStart = "in"
+                                    tab = 2
+                                }
+                                "out" -> {
+                                    accountingStart = "out"
+                                    tab = 2
+                                }
+                                "settings" -> tab = 4
+                            }
+                        },
                     )
                 }
                 1 -> {
@@ -368,49 +377,52 @@ private fun requestNotificationPermission(context: Context) {
 }
 
 @Composable
-private fun StartScreen(productCount: Int, onScan: () -> Unit, onProducts: () -> Unit) {
+private fun HomeHub(productCount: Int, onOpen: (String) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 24.dp),
+            .padding(horizontal = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Spacer(Modifier.height(72.dp))
-
-        Box(
-            modifier = Modifier
-                .size(96.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text("CM", color = MaterialTheme.colorScheme.primary, fontSize = 32.sp, fontWeight = FontWeight.Bold)
-        }
-
-        Spacer(Modifier.height(20.dp))
-        Text("CoffeMod", fontSize = 34.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
-        Text("Инвентаризация кофейни", fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-
         Spacer(Modifier.height(40.dp))
 
-        BigActionCard(
-            title = "Сканировать",
-            subtitle = "Штрихкод или QR — сразу в учёт",
-            icon = Icons.Outlined.QrCodeScanner,
-            onClick = onScan,
+        Text(
+            "CM",
+            color = MaterialTheme.colorScheme.primary,
+            fontSize = 34.sp,
+            fontWeight = FontWeight.Bold,
+        )
+        Spacer(Modifier.height(14.dp))
+        Text("CoffeMod", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
+        Text("Инвентаризация кофейни", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(22.dp))
+
+        val cards = listOf(
+            HubAction("Склад", "$productCount в базе", Icons.Outlined.Inventory2, "products"),
+            HubAction("Инвентаризация", "пересчёт", Icons.Outlined.FactCheck, "inventory"),
+            HubAction("Приход", "поставка", Icons.Outlined.AddCircleOutline, "in"),
+            HubAction("Расход", "списание", Icons.Outlined.RemoveCircleOutline, "out"),
+            HubAction("Сканер", "штрихкод", Icons.Outlined.QrCodeScanner, "scan"),
+            HubAction("Настройки", "сервис", Icons.Outlined.Settings, "settings"),
         )
 
-        Spacer(Modifier.height(12.dp))
-
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            SmallActionCard(
-                "Товары",
-                "$productCount в базе",
-                Icons.Outlined.Inventory2,
-                Modifier.weight(1f),
-                onProducts,
-            )
-            SmallActionCard("Учёт", "Инвентаризация", Icons.Outlined.SyncAlt, Modifier.weight(1f)) {}
+        for (row in 0 until 3) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                for (col in 0 until 2) {
+                    val item = cards[row * 2 + col]
+                    HubSquare(
+                        modifier = Modifier.weight(1f),
+                        title = item.title,
+                        subtitle = item.subtitle,
+                        icon = item.icon,
+                        onClick = { onOpen(item.action) },
+                    )
+                }
+            }
+            Spacer(Modifier.height(12.dp))
         }
 
         Spacer(Modifier.weight(1f))
@@ -423,6 +435,42 @@ private fun StartScreen(productCount: Int, onScan: () -> Unit, onProducts: () ->
     }
 }
 
+private data class HubAction(
+    val title: String,
+    val subtitle: String,
+    val icon: ImageVector,
+    val action: String,
+)
+
+@Composable
+private fun HubSquare(
+    modifier: Modifier,
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+) {
+    val haptic = com.coffemod.util.rememberHapticTap()
+    GlassCard(
+        onClick = {
+            haptic()
+            onClick()
+        },
+        modifier = modifier.aspectRatio(1f),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxSize().padding(14.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.Start,
+        ) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
+            Spacer(Modifier.height(10.dp))
+            Text(title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+            Spacer(Modifier.height(2.dp))
+            Text(subtitle, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
 @Composable
 private fun BigActionCard(title: String, subtitle: String, icon: ImageVector, onClick: () -> Unit) {
     Surface(

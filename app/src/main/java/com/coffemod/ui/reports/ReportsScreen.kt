@@ -1,5 +1,7 @@
 package com.coffemod.ui.reports
 
+import androidx.compose.ui.graphics.Color
+
 import com.coffemod.ui.theme.GlassCard
 import com.coffemod.ui.theme.GlassRow
 
@@ -82,11 +84,11 @@ fun ReportsScreen(repo: Repository, refreshKey: Int, onChanged: () -> Unit = {})
     if (mode == "session" && sessionId != null) {
         val items = remember(sessionId) { repo.sessionItems(sessionId!!) }
         Scaffold(
-            containerColor = MaterialTheme.colorScheme.background,
+            containerColor = Color.Transparent,
             topBar = {
                 TopAppBar(
                     title = { Text("Инвентаризация", fontWeight = FontWeight.SemiBold) },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                     navigationIcon = {
                         IconButton(onClick = { mode = "history" }) {
                             Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Назад")
@@ -138,11 +140,11 @@ fun ReportsScreen(repo: Repository, refreshKey: Int, onChanged: () -> Unit = {})
     if (mode == "labels") {
         val products = remember(refreshKey) { repo.products() }
         Scaffold(
-            containerColor = MaterialTheme.colorScheme.background,
+            containerColor = Color.Transparent,
             topBar = {
                 TopAppBar(
                     title = { Text("Этикетки A4", fontWeight = FontWeight.SemiBold) },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                     navigationIcon = {
                         IconButton(onClick = { mode = "hub" }) {
                             Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Назад")
@@ -215,11 +217,11 @@ fun ReportsScreen(repo: Repository, refreshKey: Int, onChanged: () -> Unit = {})
     if (mode == "history") {
         val sessions = remember(refreshKey) { repo.sessionsDone() }
         Scaffold(
-            containerColor = MaterialTheme.colorScheme.background,
+            containerColor = Color.Transparent,
             topBar = {
                 TopAppBar(
                     title = { Text("История", fontWeight = FontWeight.SemiBold) },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                     navigationIcon = {
                         IconButton(onClick = { mode = "hub" }) {
                             Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Назад")
@@ -260,11 +262,11 @@ fun ReportsScreen(repo: Repository, refreshKey: Int, onChanged: () -> Unit = {})
     }
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
                 title = { Text("Отчёты", fontWeight = FontWeight.SemiBold) },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
             )
         },
     ) { padding ->

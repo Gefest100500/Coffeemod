@@ -1,5 +1,7 @@
 package com.coffemod.ui.account
 
+import androidx.compose.ui.graphics.Color
+
 import com.coffemod.ui.theme.GlassCard
 import com.coffemod.ui.theme.GlassRow
 
@@ -46,8 +48,9 @@ fun AccountingScreen(
     repo: Repository,
     refreshKey: Int,
     onChanged: () -> Unit,
+    startMode: String? = null,
 ) {
-    var mode by remember { mutableStateOf("hub") }
+    var mode by remember(startMode) { mutableStateOf(startMode ?: "hub") }
     var draftId by remember(refreshKey) { mutableStateOf(repo.draftSession()?.id) }
 
     androidx.activity.compose.BackHandler(enabled = mode != "hub") { mode = "hub" }
@@ -71,11 +74,11 @@ fun AccountingScreen(
             onChanged = { onChanged() },
         )
         else -> Scaffold(
-            containerColor = MaterialTheme.colorScheme.background,
+            containerColor = Color.Transparent,
             topBar = {
                 TopAppBar(
                     title = { Text("Учёт", fontWeight = FontWeight.SemiBold) },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 )
             },
         ) { padding ->
