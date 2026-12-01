@@ -386,13 +386,7 @@ private fun HomeHub(productCount: Int, onOpen: (String) -> Unit) {
     ) {
         Spacer(Modifier.height(40.dp))
 
-        Text(
-            "CM",
-            color = MaterialTheme.colorScheme.primary,
-            fontSize = 34.sp,
-            fontWeight = FontWeight.Bold,
-        )
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(24.dp))
         Text("CoffeMod", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
         Text("Инвентаризация кофейни", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(22.dp))
