@@ -9,14 +9,14 @@ import androidx.compose.ui.graphics.Color
 
 /** Палитра CoffeMod: тёмный шоколад, оранжевый акцент, кремовый текст. */
 object CoffeeColors {
-    val Bg = Color(0xFF2A170D)
-    val Card = Color(0xFF3A2415)
-    val Panel = Color(0xFF4A2F1C)
+    val Bg = Color(0xFF1F130D)
+    val Card = Color(0xFF2A1A11)
+    val Panel = Color(0xFF3A2618)
     val Text = Color(0xFFF7EFE4)
     val TextDim = Color(0xFFC7B29B)
     val Accent = Color(0xFFF28C28)
     val AccentDark = Color(0xFFC96A12)
-    val Border = Color(0xFF6A4629)
+    val Border = Color(0xFF7A4A22)
     val Success = Color(0xFF7BC96F)
     val Error = Color(0xFFFF6B6B)
 }

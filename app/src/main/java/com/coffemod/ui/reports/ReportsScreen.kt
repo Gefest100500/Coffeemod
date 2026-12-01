@@ -239,11 +239,8 @@ fun ReportsScreen(repo: Repository, refreshKey: Int, onChanged: () -> Unit = {})
                 items(sessions, key = { it.id }) { s ->
                     val items = remember(s.id) { repo.sessionItems(s.id) }
                     val diffs = items.count { it.actual != it.expected }
-                    Surface(
+                    GlassRow(
                         onClick = { sessionId = s.id; mode = "session" },
-                        color = MaterialTheme.colorScheme.surface,
-                        shape = MaterialTheme.shapes.large,
-                        modifier = Modifier.fillMaxWidth(),
                     ) {
                         Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(modifier = Modifier.weight(1f)) {
@@ -307,10 +304,12 @@ fun ReportsScreen(repo: Repository, refreshKey: Int, onChanged: () -> Unit = {})
 
 @Composable
 private fun HubCard(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        shape = MaterialTheme.shapes.large,
+    val haptic = com.coffemod.util.rememberHapticTap()
+    GlassCard(
+        onClick = {
+            haptic()
+            onClick()
+        },
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -8,6 +8,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -18,7 +19,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 
-/** Фон приложения: насыщенный шоколад с тёплым свечением сверху. */
+/** Пудровый оттенок для внутренней окантовки стекла. */
+private val Powder = Color(0xFFEAD7C4)
+
+/** Фон приложения: глубокий шоколад без оранжевого оттенка. */
 @Composable
 fun GlassBackground(content: @Composable () -> Unit) {
     Box(
@@ -26,7 +30,7 @@ fun GlassBackground(content: @Composable () -> Unit) {
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    listOf(Color(0xFF3B2416), Color(0xFF2A170D), Color(0xFF1F110A)),
+                    listOf(Color(0xFF2A1A12), Color(0xFF1F130D), Color(0xFF170D08)),
                 ),
             ),
     ) {
@@ -35,8 +39,9 @@ fun GlassBackground(content: @Composable () -> Unit) {
 }
 
 /**
- * «Стеклянная» карточка: заметная полупрозрачная заливка, светлая грань
- * и блик сверху. Без тени и ripple — они давали видимый прямоугольник.
+ * «Стеклянная» карточка в кофейной палитре:
+ * полупрозрачная заливка, оранжевая грань и пудровая внутренняя окантовка.
+ * Без тени и ripple — они давали видимый прямоугольник.
  */
 @Composable
 fun GlassCard(
@@ -53,18 +58,18 @@ fun GlassCard(
         .background(
             Brush.verticalGradient(
                 listOf(
-                    Color.White.copy(alpha = 0.16f),
-                    Color.White.copy(alpha = 0.06f),
+                    Color.White.copy(alpha = 0.11f),
+                    Color.White.copy(alpha = 0.04f),
                 ),
             ),
         )
         .border(
             BorderStroke(
-                1.2.dp,
+                1.6.dp,
                 Brush.linearGradient(
                     listOf(
-                        Color.White.copy(alpha = 0.42f),
-                        Color.White.copy(alpha = 0.12f),
+                        CoffeeColors.Accent.copy(alpha = 0.90f),
+                        CoffeeColors.Accent.copy(alpha = 0.50f),
                     ),
                 ),
             ),
@@ -80,23 +85,21 @@ fun GlassCard(
     }
 
     Box(modifier = base) {
-        // Тёплый блик сверху — «стекло» читается на шоколадном фоне.
+        // Пудровая внутренняя окантовка.
         Box(
             modifier = Modifier
                 .matchParentSize()
-                .background(
-                    Brush.verticalGradient(
-                        0f to Color.White.copy(alpha = 0.10f),
-                        0.35f to Color.Transparent,
-                        1f to CoffeeColors.Accent.copy(alpha = 0.05f),
-                    ),
+                .padding(1.dp)
+                .border(
+                    BorderStroke(0.5.dp, Powder.copy(alpha = 0.40f)),
+                    shape,
                 ),
         )
         if (tint != null) {
             Box(
                 modifier = Modifier
                     .matchParentSize()
-                    .background(tint.copy(alpha = 0.18f)),
+                    .background(tint.copy(alpha = 0.16f)),
             )
         }
         content()
