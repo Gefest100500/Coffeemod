@@ -154,7 +154,7 @@ private fun HubCard(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    Surface(onClick = onClick, color = MaterialTheme.colorScheme.surfaceVariant, shape = MaterialTheme.shapes.large, modifier = modifier) {
+    GlassCard(onClick = onClick, modifier = modifier) {
         Column(modifier = Modifier.padding(16.dp)) {
             Icon(icon, contentDescription = null, tint = tint)
             Spacer(Modifier.height(8.dp))

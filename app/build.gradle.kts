@@ -22,8 +22,8 @@ android {
         applicationId = "com.coffemod"
         minSdk = 26
         targetSdk = 37
-        versionCode = 10
-        versionName = "0.9.2"
+        versionCode = 11
+        versionName = "0.9.3"
     }
 
     signingConfigs {
