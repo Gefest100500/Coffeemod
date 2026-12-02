@@ -641,7 +641,7 @@ private fun HubSquare(
                     drawCircle(
                         color = color.copy(alpha = alpha),
                         radius = 2.8.dp.toPx(),
-                        center = Offset(size.width * (0.32f + index * 0.10f), 14.dp.toPx()),
+                        center = Offset(size.width * (0.32f + index * 0.10f), 2.5.dp.toPx()),
                     )
                 }
             }
