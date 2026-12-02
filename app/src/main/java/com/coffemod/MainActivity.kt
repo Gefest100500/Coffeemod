@@ -415,9 +415,9 @@ private fun HomeHub(productCount: Int, onOpen: (String) -> Unit) {
                 SantaHat(
                     modifier = Modifier
                         .align(Alignment.TopStart)
-                        .offset(x = (-4).dp, y = (-30).dp)
-                        .size(width = 54.dp, height = 46.dp)
-                        .rotate(-12f),
+                        .offset(x = (-10).dp, y = (-46).dp)
+                        .size(width = 64.dp, height = 54.dp)
+                        .rotate(-8f),
                 )
             }
             Text("Инвентаризация кофейни", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -468,40 +468,50 @@ private fun SantaHat(modifier: Modifier = Modifier) {
         val w = size.width
         val h = size.height
         val red = androidx.compose.ui.graphics.Color(0xFFC5322E)
+        val darkRed = androidx.compose.ui.graphics.Color(0xFF9E2B27)
         val white = androidx.compose.ui.graphics.Color(0xFFFBF6EE)
         val edge = androidx.compose.ui.graphics.Color(0xFFCDBCA8)
 
-        // Конус шапки с изгибом.
+        // Широкий объёмный конус.
         val cone = androidx.compose.ui.graphics.Path().apply {
-            moveTo(w * 0.22f, h * 0.74f)
-            cubicTo(w * 0.26f, h * 0.40f, w * 0.46f, h * 0.30f, w * 0.62f, h * 0.12f)
-            lineTo(w * 0.78f, h * 0.30f)
-            cubicTo(w * 0.66f, h * 0.46f, w * 0.60f, h * 0.64f, w * 0.62f, h * 0.76f)
+            moveTo(w * 0.18f, h * 0.78f)
+            cubicTo(w * 0.16f, h * 0.52f, w * 0.30f, h * 0.30f, w * 0.58f, h * 0.10f)
+            lineTo(w * 0.80f, h * 0.26f)
+            cubicTo(w * 0.66f, h * 0.44f, w * 0.56f, h * 0.62f, w * 0.60f, h * 0.80f)
             close()
         }
         drawPath(cone, red)
 
-        // Опушка.
+        // Тень по правой кромке — объём.
+        val shade = androidx.compose.ui.graphics.Path().apply {
+            moveTo(w * 0.62f, h * 0.22f)
+            cubicTo(w * 0.70f, h * 0.40f, w * 0.62f, h * 0.60f, w * 0.60f, h * 0.80f)
+            lineTo(w * 0.80f, h * 0.26f)
+            close()
+        }
+        drawPath(shade, darkRed)
+
+        // Опушка — высокая и широкая.
         drawRoundRect(
             color = white,
-            topLeft = Offset(w * 0.10f, h * 0.68f),
-            size = Size(w * 0.62f, h * 0.20f),
-            cornerRadius = CornerRadius(h * 0.10f),
+            topLeft = Offset(w * 0.06f, h * 0.66f),
+            size = Size(w * 0.70f, h * 0.26f),
+            cornerRadius = CornerRadius(h * 0.13f),
         )
         drawRoundRect(
             color = edge,
-            topLeft = Offset(w * 0.10f, h * 0.68f),
-            size = Size(w * 0.62f, h * 0.20f),
-            cornerRadius = CornerRadius(h * 0.10f),
+            topLeft = Offset(w * 0.06f, h * 0.66f),
+            size = Size(w * 0.70f, h * 0.26f),
+            cornerRadius = CornerRadius(h * 0.13f),
             style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()),
         )
 
-        // Помпон.
-        drawCircle(color = white, radius = h * 0.13f, center = Offset(w * 0.76f, h * 0.16f))
+        // Крупный помпон.
+        drawCircle(color = white, radius = h * 0.17f, center = Offset(w * 0.78f, h * 0.16f))
         drawCircle(
             color = edge,
-            radius = h * 0.13f,
-            center = Offset(w * 0.76f, h * 0.16f),
+            radius = h * 0.17f,
+            center = Offset(w * 0.78f, h * 0.16f),
             style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()),
         )
     }
@@ -512,7 +522,6 @@ private data class SnowFlake(
     val radius: Float,
     val drift: Float,
 )
-
 @Composable
 private fun Snowfall(modifier: Modifier = Modifier) {
     val transition = rememberInfiniteTransition(label = "snow")
@@ -623,45 +632,33 @@ private fun HubSquare(
             }
         }
 
+        // Снежная шапка на верхней окантовке: мягкий белый валик с комками.
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(26.dp)
-                .offset(y = (-4).dp)
+                .height(14.dp)
+                .offset(y = (-6).dp)
                 .align(Alignment.TopCenter),
         ) {
-            val inset = 16.dp.toPx()
-            val left = inset
-            val right = size.width - inset
-            val depth = 13.dp.toPx()
-            val snow = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.95f)
-            val drift = androidx.compose.ui.graphics.Path().apply {
-                moveTo(left, 0f)
-                lineTo(right, 0f)
-                var x = right
-                var step = 0
-                val dx = (right - left) / 22f
-                while (x > left) {
-                    val y = depth * (0.55f + 0.22f * kotlin.math.sin(step * 0.9f))
-                    lineTo(x, y)
-                    x -= dx
-                    step++
-                }
-                close()
-            }
-            drawPath(drift, snow)
+            val inset = 12.dp.toPx()
+            val snow = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.97f)
+            drawRoundRect(
+                color = snow,
+                topLeft = Offset(inset, 0f),
+                size = Size(size.width - inset * 2, 10.dp.toPx()),
+                cornerRadius = CornerRadius(6.dp.toPx()),
+            )
             for (index in 0..7) {
                 drawCircle(
                     color = snow,
-                    radius = (2.0f + (index % 3) * 0.7f).dp.toPx(),
+                    radius = (2.2f + (index % 3) * 0.7f).dp.toPx(),
                     center = Offset(
-                        left + (right - left) * (0.05f + index * 0.135f),
-                        depth * 0.72f,
+                        inset + (size.width - inset * 2) * (0.06f + index * 0.13f),
+                        2.5.dp.toPx(),
                     ),
                 )
             }
-        }
-    }
+        }    }
 }
 @Composable
 private fun BigActionCard(title: String, subtitle: String, icon: ImageVector, onClick: () -> Unit) {
