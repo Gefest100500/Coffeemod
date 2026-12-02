@@ -530,6 +530,15 @@ private fun HubSquare(
     onClick: () -> Unit,
 ) {
     val haptic = com.coffemod.util.rememberHapticTap()
+    val blink by rememberInfiniteTransition(label = "lights").animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 2000),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "blink",
+    )
     GlassCard(
         onClick = {
             haptic()
@@ -569,6 +578,23 @@ private fun HubSquare(
                         color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.88f),
                         radius = 2.8.dp.toPx(),
                         center = Offset(size.width * 0.10f + index * size.width * 0.11f, bandHeight),
+                    )
+                }
+                // Гирлянда: разноцветные огоньки вдоль верхней кромки.
+                val lights = listOf(
+                    androidx.compose.ui.graphics.Color(0xFFC0392B),
+                    androidx.compose.ui.graphics.Color(0xFFD4A017),
+                    androidx.compose.ui.graphics.Color(0xFF3E7C4A),
+                    androidx.compose.ui.graphics.Color(0xFFB87333),
+                    androidx.compose.ui.graphics.Color(0xFFC0392B),
+                )
+                lights.forEachIndexed { index, color ->
+                    val phase = (blink * 2f * PI.toFloat()) + index * 0.9f
+                    val alpha = 0.45f + 0.55f * kotlin.math.abs(sin(phase))
+                    drawCircle(
+                        color = color.copy(alpha = alpha),
+                        radius = 3.2.dp.toPx(),
+                        center = Offset(size.width * (0.16f + index * 0.17f), 2.dp.toPx()),
                     )
                 }
             }
