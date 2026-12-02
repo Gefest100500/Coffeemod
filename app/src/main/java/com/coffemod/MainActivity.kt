@@ -74,6 +74,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -404,28 +405,21 @@ private fun HomeHub(productCount: Int, onOpen: (String) -> Unit) {
         ) {
             Spacer(Modifier.height(40.dp))
 
-            Row(verticalAlignment = Alignment.Bottom) {
-                Box {
-                    Text(
-                        "C",
-                        fontSize = 30.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
-                    androidx.compose.foundation.Image(
-                        painter = painterResource(R.drawable.santa_hat),
-                        contentDescription = null,
-                        modifier = Modifier
-                            .align(Alignment.TopCenter)
-                            .offset(x = (-10).dp, y = (-22).dp)
-                            .size(40.dp),
-                    )
-                }
+            Box {
                 Text(
-                    "offeMod",
+                    "CoffeMod",
                     fontSize = 30.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onBackground,
+                )
+                androidx.compose.foundation.Image(
+                    painter = painterResource(R.drawable.santa_hat),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .offset(x = 2.dp, y = (-44).dp)
+                        .rotate(-14f)
+                        .size(56.dp),
                 )
             }
             Text("Инвентаризация кофейни", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
