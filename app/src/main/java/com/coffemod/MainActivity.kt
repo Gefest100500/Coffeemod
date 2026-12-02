@@ -585,80 +585,68 @@ private fun HubSquare(
         label = "blink",
     )
 
-    Box(modifier = modifier.aspectRatio(1f)) {
-        GlassCard(
-            onClick = {
-                haptic()
-                onClick()
-            },
-            modifier = Modifier.fillMaxSize(),
-        ) {
-            Box(modifier = Modifier.fillMaxSize()) {
-                Column(
-                    modifier = Modifier.fillMaxSize().padding(14.dp),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.Start,
-                ) {
-                    Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
-                    Spacer(Modifier.height(10.dp))
-                    Text(title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
-                    Spacer(Modifier.height(2.dp))
-                    Text(subtitle, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    GlassCard(
+        onClick = {
+            haptic()
+            onClick()
+        },
+        modifier = modifier.aspectRatio(1f),
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier.fillMaxSize().padding(14.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.Start,
+            ) {
+                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
+                Spacer(Modifier.height(10.dp))
+                Text(title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                Spacer(Modifier.height(2.dp))
+                Text(subtitle, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+
+            // Снежная шапка и гирлянда на верхней кромке плитки.
+            Canvas(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(28.dp)
+                    .align(Alignment.TopCenter),
+            ) {
+                val white = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f)
+                val bandHeight = 7.dp.toPx()
+                drawRoundRect(
+                    color = white,
+                    topLeft = Offset(size.width * 0.06f, 0f),
+                    size = Size(size.width * 0.88f, bandHeight),
+                    cornerRadius = CornerRadius(bandHeight / 2f),
+                )
+                for (index in 0..7) {
+                    drawCircle(
+                        color = white,
+                        radius = 2.8.dp.toPx(),
+                        center = Offset(size.width * 0.10f + index * size.width * 0.11f, bandHeight),
+                    )
                 }
 
-                Canvas(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(22.dp)
-                        .align(Alignment.TopCenter),
-                ) {
-                    val lights = listOf(
-                        androidx.compose.ui.graphics.Color(0xFFC0392B),
-                        androidx.compose.ui.graphics.Color(0xFFD4A017),
-                        androidx.compose.ui.graphics.Color(0xFF3E7C4A),
-                        androidx.compose.ui.graphics.Color(0xFFB87333),
-                        androidx.compose.ui.graphics.Color(0xFFC0392B),
+                val lights = listOf(
+                    androidx.compose.ui.graphics.Color(0xFFC0392B),
+                    androidx.compose.ui.graphics.Color(0xFFD4A017),
+                    androidx.compose.ui.graphics.Color(0xFF3E7C4A),
+                    androidx.compose.ui.graphics.Color(0xFFB87333),
+                    androidx.compose.ui.graphics.Color(0xFFC0392B),
+                )
+                lights.forEachIndexed { index, color ->
+                    val phase = (blink * 2f * PI.toFloat()) + index * 0.9f
+                    val alpha = 0.45f + 0.55f * kotlin.math.abs(sin(phase))
+                    drawCircle(
+                        color = color.copy(alpha = alpha),
+                        radius = 2.8.dp.toPx(),
+                        center = Offset(size.width * (0.32f + index * 0.10f), 14.dp.toPx()),
                     )
-                    lights.forEachIndexed { index, color ->
-                        val phase = (blink * 2f * PI.toFloat()) + index * 0.9f
-                        val alpha = 0.45f + 0.55f * kotlin.math.abs(sin(phase))
-                        drawCircle(
-                            color = color.copy(alpha = alpha),
-                            radius = 2.8.dp.toPx(),
-                            center = Offset(size.width * (0.32f + index * 0.10f), 13.dp.toPx()),
-                        )
-                    }
                 }
             }
         }
-
-        // Снежная шапка на верхней окантовке: мягкий белый валик с комками.
-        Canvas(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(14.dp)
-                .offset(y = (-6).dp)
-                .align(Alignment.TopCenter),
-        ) {
-            val inset = 12.dp.toPx()
-            val snow = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.97f)
-            drawRoundRect(
-                color = snow,
-                topLeft = Offset(inset, 0f),
-                size = Size(size.width - inset * 2, 10.dp.toPx()),
-                cornerRadius = CornerRadius(6.dp.toPx()),
-            )
-            for (index in 0..7) {
-                drawCircle(
-                    color = snow,
-                    radius = (2.2f + (index % 3) * 0.7f).dp.toPx(),
-                    center = Offset(
-                        inset + (size.width - inset * 2) * (0.06f + index * 0.13f),
-                        2.5.dp.toPx(),
-                    ),
-                )
-            }
-        }    }
+    }
 }
 @Composable
 private fun BigActionCard(title: String, subtitle: String, icon: ImageVector, onClick: () -> Unit) {
