@@ -14,6 +14,13 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.aspectRatio
@@ -24,6 +31,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -61,10 +69,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -83,6 +95,9 @@ import com.coffemod.ui.theme.GlassCard
 import com.coffemod.util.ApkInstall
 import com.coffemod.util.UpdateNotify
 import java.io.File
+import kotlin.math.PI
+import kotlin.math.sin
+import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -378,57 +393,127 @@ private fun requestNotificationPermission(context: Context) {
 
 @Composable
 private fun HomeHub(productCount: Int, onOpen: (String) -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 18.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Spacer(Modifier.height(40.dp))
+    Box(modifier = Modifier.fillMaxSize()) {
+        Snowfall(modifier = Modifier.fillMaxSize())
 
-        Spacer(Modifier.height(24.dp))
-        Text("CoffeMod", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
-        Text("Инвентаризация кофейни", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.height(22.dp))
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 18.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Spacer(Modifier.height(40.dp))
 
-        val cards = listOf(
-            HubAction("Склад", "$productCount в базе", Icons.Outlined.Inventory2, "products"),
-            HubAction("Инвентаризация", "пересчёт", Icons.Outlined.FactCheck, "inventory"),
-            HubAction("Приход", "поставка", Icons.Outlined.AddCircleOutline, "in"),
-            HubAction("Расход", "списание", Icons.Outlined.RemoveCircleOutline, "out"),
-            HubAction("Сканер", "штрихкод", Icons.Outlined.QrCodeScanner, "scan"),
-            HubAction("Настройки", "сервис", Icons.Outlined.Settings, "settings"),
-        )
-
-        for (row in 0 until 3) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                for (col in 0 until 2) {
-                    val item = cards[row * 2 + col]
-                    HubSquare(
-                        modifier = Modifier.weight(1f),
-                        title = item.title,
-                        subtitle = item.subtitle,
-                        icon = item.icon,
-                        onClick = { onOpen(item.action) },
+            Row(verticalAlignment = Alignment.Bottom) {
+                Box {
+                    Text(
+                        "C",
+                        fontSize = 30.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                    androidx.compose.foundation.Image(
+                        painter = painterResource(R.drawable.santa_hat),
+                        contentDescription = null,
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .offset(x = (-10).dp, y = (-22).dp)
+                            .size(40.dp),
                     )
                 }
+                Text(
+                    "offeMod",
+                    fontSize = 30.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
             }
-            Spacer(Modifier.height(12.dp))
-        }
+            Text("Инвентаризация кофейни", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(22.dp))
 
-        Spacer(Modifier.weight(1f))
-        Text(
-            "v0.8 · офлайн · без интернета",
-            fontSize = 12.sp,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(16.dp))
+            val cards = listOf(
+                HubAction("Склад", "$productCount в базе", Icons.Outlined.Inventory2, "products"),
+                HubAction("Инвентаризация", "пересчёт", Icons.Outlined.FactCheck, "inventory"),
+                HubAction("Приход", "поставка", Icons.Outlined.AddCircleOutline, "in"),
+                HubAction("Расход", "списание", Icons.Outlined.RemoveCircleOutline, "out"),
+                HubAction("Сканер", "штрихкод", Icons.Outlined.QrCodeScanner, "scan"),
+                HubAction("Настройки", "сервис", Icons.Outlined.Settings, "settings"),
+            )
+
+            for (row in 0 until 3) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    for (col in 0 until 2) {
+                        val item = cards[row * 2 + col]
+                        HubSquare(
+                            modifier = Modifier.weight(1f),
+                            title = item.title,
+                            subtitle = item.subtitle,
+                            icon = item.icon,
+                            onClick = { onOpen(item.action) },
+                        )
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+            }
+
+            Spacer(Modifier.weight(1f))
+            Text(
+                "v0.8 · офлайн · без интернета",
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(16.dp))
+        }
     }
 }
 
+private data class SnowFlake(
+    val x: Float,
+    val speed: Float,
+    val radius: Float,
+    val drift: Float,
+)
+
+@Composable
+private fun Snowfall(modifier: Modifier = Modifier) {
+    val transition = rememberInfiniteTransition(label = "snow")
+    val time by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 12000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "snowTime",
+    )
+    val flakes = remember {
+        List(70) {
+            SnowFlake(
+                x = Random.nextFloat(),
+                speed = 0.5f + Random.nextFloat() * 0.9f,
+                radius = 1.2f + Random.nextFloat() * 1.8f,
+                drift = Random.nextFloat(),
+            )
+        }
+    }
+
+    Canvas(modifier = modifier) {
+        flakes.forEach { flake ->
+            val progress = ((time * flake.speed + flake.drift) % 1f + 1f) % 1f
+            val y = progress * size.height
+            val sway = sin(progress * 2f * PI.toFloat() + flake.drift * 10f) * 10.dp.toPx()
+            val x = flake.x * size.width + sway
+            drawCircle(
+                color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.80f),
+                radius = flake.radius.dp.toPx(),
+                center = Offset(x, y),
+            )
+        }
+    }
+}
 private data class HubAction(
     val title: String,
     val subtitle: String,
@@ -452,16 +537,41 @@ private fun HubSquare(
         },
         modifier = modifier.aspectRatio(1f),
     ) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(14.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.Start,
-        ) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
-            Spacer(Modifier.height(10.dp))
-            Text(title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
-            Spacer(Modifier.height(2.dp))
-            Text(subtitle, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier.fillMaxSize().padding(14.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.Start,
+            ) {
+                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
+                Spacer(Modifier.height(10.dp))
+                Text(title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                Spacer(Modifier.height(2.dp))
+                Text(subtitle, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+
+            // Шапка снега на верхней кромке плитки.
+            Canvas(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(14.dp)
+                    .align(Alignment.TopCenter),
+            ) {
+                val bandHeight = 7.dp.toPx()
+                drawRoundRect(
+                    color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.88f),
+                    topLeft = Offset(size.width * 0.06f, 0f),
+                    size = Size(size.width * 0.88f, bandHeight),
+                    cornerRadius = CornerRadius(bandHeight / 2f),
+                )
+                for (index in 0..7) {
+                    drawCircle(
+                        color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.88f),
+                        radius = 2.8.dp.toPx(),
+                        center = Offset(size.width * 0.10f + index * size.width * 0.11f, bandHeight),
+                    )
+                }
+            }
         }
     }
 }
