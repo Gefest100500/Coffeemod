@@ -412,14 +412,12 @@ private fun HomeHub(productCount: Int, onOpen: (String) -> Unit) {
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
-                androidx.compose.foundation.Image(
-                    painter = painterResource(R.drawable.santa_hat),
-                    contentDescription = null,
+                SantaHat(
                     modifier = Modifier
                         .align(Alignment.TopStart)
-                        .offset(x = 2.dp, y = (-44).dp)
-                        .rotate(-14f)
-                        .size(56.dp),
+                        .offset(x = (-4).dp, y = (-30).dp)
+                        .size(width = 54.dp, height = 46.dp)
+                        .rotate(-12f),
                 )
             }
             Text("Инвентаризация кофейни", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -464,6 +462,50 @@ private fun HomeHub(productCount: Int, onOpen: (String) -> Unit) {
     }
 }
 
+@Composable
+private fun SantaHat(modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val red = androidx.compose.ui.graphics.Color(0xFFC5322E)
+        val white = androidx.compose.ui.graphics.Color(0xFFFBF6EE)
+        val edge = androidx.compose.ui.graphics.Color(0xFFCDBCA8)
+
+        // Конус шапки с изгибом.
+        val cone = androidx.compose.ui.graphics.Path().apply {
+            moveTo(w * 0.22f, h * 0.74f)
+            cubicTo(w * 0.26f, h * 0.40f, w * 0.46f, h * 0.30f, w * 0.62f, h * 0.12f)
+            lineTo(w * 0.78f, h * 0.30f)
+            cubicTo(w * 0.66f, h * 0.46f, w * 0.60f, h * 0.64f, w * 0.62f, h * 0.76f)
+            close()
+        }
+        drawPath(cone, red)
+
+        // Опушка.
+        drawRoundRect(
+            color = white,
+            topLeft = Offset(w * 0.10f, h * 0.68f),
+            size = Size(w * 0.62f, h * 0.20f),
+            cornerRadius = CornerRadius(h * 0.10f),
+        )
+        drawRoundRect(
+            color = edge,
+            topLeft = Offset(w * 0.10f, h * 0.68f),
+            size = Size(w * 0.62f, h * 0.20f),
+            cornerRadius = CornerRadius(h * 0.10f),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()),
+        )
+
+        // Помпон.
+        drawCircle(color = white, radius = h * 0.13f, center = Offset(w * 0.76f, h * 0.16f))
+        drawCircle(
+            color = edge,
+            radius = h * 0.13f,
+            center = Offset(w * 0.76f, h * 0.16f),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()),
+        )
+    }
+}
 private data class SnowFlake(
     val x: Float,
     val speed: Float,
@@ -533,64 +575,90 @@ private fun HubSquare(
         ),
         label = "blink",
     )
-    GlassCard(
-        onClick = {
-            haptic()
-            onClick()
-        },
-        modifier = modifier.aspectRatio(1f),
-    ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            Column(
-                modifier = Modifier.fillMaxSize().padding(14.dp),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.Start,
-            ) {
-                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
-                Spacer(Modifier.height(10.dp))
-                Text(title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
-                Spacer(Modifier.height(2.dp))
-                Text(subtitle, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
 
-            // Шапка снега на верхней кромке плитки.
-            Canvas(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(14.dp)
-                    .align(Alignment.TopCenter),
-            ) {
-                val bandHeight = 7.dp.toPx()
-                drawRoundRect(
-                    color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.88f),
-                    topLeft = Offset(size.width * 0.06f, 0f),
-                    size = Size(size.width * 0.88f, bandHeight),
-                    cornerRadius = CornerRadius(bandHeight / 2f),
-                )
-                for (index in 0..7) {
-                    drawCircle(
-                        color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.88f),
-                        radius = 2.8.dp.toPx(),
-                        center = Offset(size.width * 0.10f + index * size.width * 0.11f, bandHeight),
-                    )
+    Box(modifier = modifier.aspectRatio(1f)) {
+        GlassCard(
+            onClick = {
+                haptic()
+                onClick()
+            },
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                Column(
+                    modifier = Modifier.fillMaxSize().padding(14.dp),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.Start,
+                ) {
+                    Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
+                    Spacer(Modifier.height(10.dp))
+                    Text(title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                    Spacer(Modifier.height(2.dp))
+                    Text(subtitle, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                // Гирлянда: разноцветные огоньки вдоль верхней кромки.
-                val lights = listOf(
-                    androidx.compose.ui.graphics.Color(0xFFC0392B),
-                    androidx.compose.ui.graphics.Color(0xFFD4A017),
-                    androidx.compose.ui.graphics.Color(0xFF3E7C4A),
-                    androidx.compose.ui.graphics.Color(0xFFB87333),
-                    androidx.compose.ui.graphics.Color(0xFFC0392B),
-                )
-                lights.forEachIndexed { index, color ->
-                    val phase = (blink * 2f * PI.toFloat()) + index * 0.9f
-                    val alpha = 0.45f + 0.55f * kotlin.math.abs(sin(phase))
-                    drawCircle(
-                        color = color.copy(alpha = alpha),
-                        radius = 3.2.dp.toPx(),
-                        center = Offset(size.width * (0.16f + index * 0.17f), 2.dp.toPx()),
+
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(22.dp)
+                        .align(Alignment.TopCenter),
+                ) {
+                    val lights = listOf(
+                        androidx.compose.ui.graphics.Color(0xFFC0392B),
+                        androidx.compose.ui.graphics.Color(0xFFD4A017),
+                        androidx.compose.ui.graphics.Color(0xFF3E7C4A),
+                        androidx.compose.ui.graphics.Color(0xFFB87333),
+                        androidx.compose.ui.graphics.Color(0xFFC0392B),
                     )
+                    lights.forEachIndexed { index, color ->
+                        val phase = (blink * 2f * PI.toFloat()) + index * 0.9f
+                        val alpha = 0.45f + 0.55f * kotlin.math.abs(sin(phase))
+                        drawCircle(
+                            color = color.copy(alpha = alpha),
+                            radius = 2.8.dp.toPx(),
+                            center = Offset(size.width * (0.32f + index * 0.10f), 13.dp.toPx()),
+                        )
+                    }
                 }
+            }
+        }
+
+        Canvas(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(26.dp)
+                .offset(y = (-4).dp)
+                .align(Alignment.TopCenter),
+        ) {
+            val inset = 16.dp.toPx()
+            val left = inset
+            val right = size.width - inset
+            val depth = 13.dp.toPx()
+            val snow = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.95f)
+            val drift = androidx.compose.ui.graphics.Path().apply {
+                moveTo(left, 0f)
+                lineTo(right, 0f)
+                var x = right
+                var step = 0
+                val dx = (right - left) / 22f
+                while (x > left) {
+                    val y = depth * (0.55f + 0.22f * kotlin.math.sin(step * 0.9f))
+                    lineTo(x, y)
+                    x -= dx
+                    step++
+                }
+                close()
+            }
+            drawPath(drift, snow)
+            for (index in 0..7) {
+                drawCircle(
+                    color = snow,
+                    radius = (2.0f + (index % 3) * 0.7f).dp.toPx(),
+                    center = Offset(
+                        left + (right - left) * (0.05f + index * 0.135f),
+                        depth * 0.72f,
+                    ),
+                )
             }
         }
     }
